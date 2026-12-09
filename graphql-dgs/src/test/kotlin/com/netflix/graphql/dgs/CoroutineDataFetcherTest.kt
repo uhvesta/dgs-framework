@@ -43,7 +43,7 @@ import reactor.util.context.Context
 import reactor.util.context.ContextView
 import java.util.Optional
 import java.util.function.Consumer
-import kotlin.system.measureTimeMillis
+import kotlin.time.measureTime
 
 class CoroutineDataFetcherTest {
     private val context = GenericApplicationContext()
@@ -123,7 +123,7 @@ class CoroutineDataFetcherTest {
             )
 
         val concurrentTime =
-            measureTimeMillis {
+            measureTime {
                 val executionResult =
                     build.execute(
                         ExecutionInput
@@ -150,10 +150,10 @@ class CoroutineDataFetcherTest {
                             "fourth" to 7,
                         ),
                     )
-            }
+            }.inWholeMilliseconds
 
         val singleTime =
-            measureTimeMillis {
+            measureTime {
                 val executionResult =
                     build.execute(
                         ExecutionInput
@@ -170,7 +170,7 @@ class CoroutineDataFetcherTest {
 
                 assertThat(executionResult.getData<Map<String, Int>>()!!)
                     .containsExactlyInAnyOrderEntriesOf(mapOf("first" to 10))
-            }
+            }.inWholeMilliseconds
 
         assertThat(concurrentTime).isCloseTo(singleTime, Percentage.withPercentage(200.0))
         verify {
